@@ -1,1 +1,9 @@
-[]
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "io.github.luan08041801_crypto.twa",
+        "sha256_cert_fingerprints": ["97:C6:5A:51:56:7A:FF:00:9D:03:18:5C:44:76:23:04:84:AE:88:FE:DA:64:EB:15:E3:28:89:C0:10:FE:4F:E5"]
+      }
+    }]
+
