@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Explorer Club</title>
+<meta name="description" content="A learning game for children about dinosaurs, country flags and capital cities, in English with optional Vietnamese hints.">
+<meta name="theme-color" content="#0e5a54">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+/* VOICE: cheerful, calm and patient, a kind guide who never rushes or scolds.
+   IDEA: an explorer's field book: museum dinosaur cards and atlas pages.
+   PICTURE: big drawn dinosaurs, huge flags, one question at a time.
+   COLOUR and TYPE: jungle teal band, sunny star yellow, coral for action; Baloo 2 rounded.
+   LAYOUT: one column for a phone, big 2x2 answer buttons, sticky top bar with stars. */
+:root{color-scheme:light dark;--bg:light-dark(#fff9ec,#0b1f1e);--ink:light-dark(#1d2b2a,#f3eee2);--soft:light-dark(#5c6b69,#b7c2bf);--card:light-dark(#ffffff,#14302e);--line:light-dark(#e8dfc9,#24423f);--jungle:#0e5a54;--sun:#ffc93c;--coral:#ff6f59;--sky:#2f7fd8;--ok:#2e9d5b;--panel:light-dark(#e3f1ea,#173a37)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Baloo 2",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,a:focus-visible{outline:3px solid var(--sky);outline-offset:3px}
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:max(10px,env(safe-area-inset-top)) max(4vw,14px) 10px;background:var(--jungle);color:#fff}
+.top h1{margin:0;font-size:22px;font-weight:800;flex:1;line-height:1.1}
+.home{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:22px;background:#ffffff22;color:#fff;font-weight:700}
+.stars{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:22px;background:#00000033;font-weight:800;font-size:20px}
+.stars svg,.big-stars svg{fill:var(--sun)}
+main{max-width:720px;margin:0 auto;padding:16px max(4vw,14px) max(48px,env(safe-area-inset-bottom))}
+.hero{background:var(--jungle);color:#fff;margin:-16px calc(-1*max(4vw,14px)) 18px;padding:6px max(4vw,14px) 26px;border-radius:0 0 28px 28px}
+.hero h2{margin:0;font-size:clamp(30px,7vw,44px);line-height:1.05;text-wrap:balance}
+.hero p{margin:6px 0 0;color:#d6ece7}
+.tiles{display:grid;gap:14px}
+.tile{display:grid;grid-template-columns:minmax(0,1fr) 140px;align-items:center;gap:8px;text-align:start;background:var(--card);border:2px solid var(--line);border-radius:24px;padding:14px 16px;min-height:120px;box-shadow:0 4px 0 var(--line)}
+.tile:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
+.tile b{display:block;font-size:26px;line-height:1.1}
+.tile small{display:block;color:var(--soft);font-size:15px}
+.tile .pic{height:96px;display:grid;place-items:center;font-size:42px;line-height:1;white-space:nowrap}
+.tile .pic svg{width:100%;height:100%}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}
+.pill{min-height:44px;padding:0 16px;border-radius:22px;border:2px solid var(--line);background:var(--card);font-weight:700;font-size:16px}
+.pill[aria-pressed=true]{background:var(--jungle);border-color:var(--jungle);color:#fff}
+.pill.warn{border-color:var(--coral);color:var(--coral)}
+h2.sec{font-size:30px;line-height:1.1;margin:4px 0 4px}
+.sub{color:var(--soft);margin:0 0 12px}
+.cta{display:flex;gap:10px;flex-wrap:wrap}
+.btn{min-height:54px;padding:0 24px;border-radius:28px;font-weight:800;font-size:20px;background:var(--coral);color:#fff;box-shadow:0 4px 0 #c94b39}
+.btn.alt{background:var(--card);color:var(--ink);border:2px solid var(--line);box-shadow:0 4px 0 var(--line)}
+.btn:active{transform:translateY(3px);box-shadow:none}
+.car{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:14px;padding-bottom:6px;scrollbar-width:none}
+.car::-webkit-scrollbar{display:none}
+.dcard{flex:0 0 100%;scroll-snap-align:center;background:var(--card);border:2px solid var(--line);border-radius:26px;overflow:hidden}
+.dpic{background:var(--panel);aspect-ratio:224/132;display:grid}
+.dpic svg{width:100%;height:100%}
+.dbody{padding:12px 16px 18px}
+.dname{display:flex;align-items:center;gap:10px}
+.dname h3{margin:0;font-size:clamp(24px,6vw,32px);line-height:1.05;flex:1}
+.say{flex:none;width:48px;height:48px;border-radius:24px;background:var(--sky);color:#fff;display:grid;place-items:center}
+.say svg{width:26px;height:26px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.chip{padding:2px 12px;border-radius:14px;background:var(--panel);font-size:15px;font-weight:700}
+.bars{display:grid;gap:5px;margin:8px 0 10px}
+.bar{display:grid;grid-template-columns:92px minmax(0,1fr) 58px;align-items:center;gap:8px;font-size:14px}
+.bar i{display:block;height:14px;border-radius:7px;background:var(--coral)}
+.bar.ref i{background:var(--soft)}
+.bar span:last-child{text-align:right;white-space:nowrap;font-weight:700}
+.fact{font-size:19px;line-height:1.35;margin:4px 0 0}
+.vi{color:var(--soft);font-size:15px;line-height:1.3;display:block}
+.nav{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px}
+.nav .count{font-weight:700;color:var(--soft)}
+.q{background:var(--card);border:2px solid var(--line);border-radius:26px;padding:14px 16px 18px}
+.qtop{display:flex;align-items:center;gap:10px}
+.qtop .prog{flex:1;height:12px;border-radius:6px;background:var(--panel);overflow:hidden}
+.qtop .prog i{display:block;height:100%;background:var(--sun);border-radius:6px}
+.prompt{display:flex;gap:10px;align-items:flex-start;margin:12px 0 8px}
+.prompt h3{margin:0;font-size:clamp(22px,5.6vw,30px);line-height:1.15;flex:1;text-wrap:balance}
+.big{display:grid;place-items:center;background:var(--panel);border-radius:20px;min-height:150px;margin-bottom:12px;padding:8px}
+.big .flag{font-size:clamp(110px,32vw,170px);line-height:1}
+.big svg{width:100%;max-height:220px}
+.big .cname{font-size:24px;font-weight:800;line-height:1.1;text-align:center}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.opt{min-height:72px;padding:8px 10px;border-radius:20px;border:3px solid var(--line);background:var(--card);font-weight:800;font-size:clamp(17px,4.6vw,21px);line-height:1.15;display:grid;place-items:center;text-align:center;box-shadow:0 4px 0 var(--line);transition:transform .15s}
+.opt .f{font-size:clamp(54px,16vw,76px);line-height:1}
+.opt svg{width:100%;height:90px}
+.opt.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 18%,var(--card));animation:pop .4s}
+.opt.no{opacity:.4;transform:none}
+.opt:disabled{cursor:default}
+.msg{min-height:34px;margin:12px 0 0;font-size:20px;font-weight:800;text-align:center}
+.msg.good{color:var(--ok)}
+.next{display:flex;justify-content:center;margin-top:10px}
+.end{text-align:center;background:var(--card);border:2px solid var(--line);border-radius:26px;padding:24px 16px}
+.end h2{font-size:clamp(30px,8vw,44px);line-height:1.05;margin:6px 0}
+.big-stars{display:flex;justify-content:center;flex-wrap:wrap;gap:4px;margin:10px 0 16px}
+.big-stars svg{width:38px;height:38px}
+.big-stars svg.off{fill:var(--line)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.cc{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:10px;text-align:center;min-height:44px}
+.cc .f{font-size:54px;line-height:1.1}
+.cc b{display:block;font-size:18px;line-height:1.15}
+.cc span{display:block;font-size:15px;color:var(--soft);line-height:1.2}
+.cc span.cap{color:var(--ink);font-weight:700}
+.toast{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(92vw,460px);z-index:9;background:var(--ink);color:var(--bg);border-radius:18px;padding:12px 16px;font-weight:700;text-align:center;box-shadow:0 6px 20px #0004}
+.toast .vi{color:inherit;opacity:.8}
+.settings{margin-top:26px;padding-top:14px;border-top:2px dashed var(--line)}
+.settings h3{margin:0 0 4px;font-size:18px}
+.foot{margin-top:18px;color:var(--soft);font-size:14px}
+.foot a{color:var(--soft)}
+@keyframes pop{50%{transform:scale(1.06)}}
+@keyframes wob{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.opt.shake{animation:wob .3s}
+@media(prefers-reduced-motion:reduce){.opt.ok,.opt.shake{animation:none}}
+@media(max-width:420px){.tile{grid-template-columns:minmax(0,1fr) 108px}.tile .pic{font-size:30px}.tile b{font-size:23px}.top h1{font-size:19px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Explorer Club</h1>
+  <button class="home" data-act="home" aria-label="Home">Home</button>
+  <span class="stars" aria-label="Stars"><svg width="24" height="24" viewBox="0 0 24 24"><polygon points="12,2 15,9 22,9.5 16.5,14 18.5,21.5 12,17.5 5.5,21.5 7.5,14 2,9.5 9,9"/></svg><span id="starN">0</span></span>
+</header>
+<main id="app"><p>Loading…</p></main>
+<div id="toast" class="toast" role="status" hidden></div>
+<script>
+{
+const APP_VERSION='1.0.0';
+const STAR='<svg viewBox="0 0 24 24"><polygon points="12,2 15,9 22,9.5 16.5,14 18.5,21.5 12,17.5 5.5,21.5 7.5,14 2,9.5 9,9"/></svg>';
+const SPK='<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+
+/* ---------- dinosaur drawings ---------- */
+const P=(p,o='')=>`<polygon points="${p}" ${o}/>`;
+const E=(x,y,rx,ry,o='')=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" ${o}/>`;
+const L=(x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5"/>`;
+const DK='fill="#000" fill-opacity=".22"';
+const dk=s=>s+s.replace(/\/>$/,` ${DK}/>`);
+const EYE=(x,y)=>`<circle cx="${x}" cy="${y}" r="3.6" fill="#fff"/><circle cx="${x+.8}" cy="${y}" r="1.8" fill="#1d2b2a"/>`;
+const SUN='fill="#ffc93c"', BONE='fill="#f6ecd2"';
+function biped(o){
+  let s='';
+  if(o.sail) s+=P('78,60 88,20 108,10 128,18 136,58','fill="#e9874f"');
+  s+=dk(P('88,90 101,90 104,124 86,124'))+dk(P('84,120 106,120 108,126 82,126'));
+  s+=P('80,60 4,44 8,53 82,86');
+  if(o.feathers) s+=P('4,44 20,34 16,47 32,38 26,52',SUN);
+  s+=E(106,72,36,24)+P('124,56 148,38 160,50 136,82')+E(110,86,15,19)+P('101,96 117,96 121,124 99,124')+P('97,120 126,120 130,127 95,127');
+  if(o.claw) s+=P('124,121 132,110 130,123',BONE);
+  s+=`<path d="M133 74 l10 8 l5 -2" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>`;
+  if(o.feathers) s+=P('134,72 150,84 138,86',SUN);
+  if(o.thumb) s+=P('143,78 152,66 149,82',BONE);
+  const h=o.head;
+  if(h==='big') s+=P('140,28 190,26 204,38 204,52 186,54 190,60 160,62 146,56')+`<path d="M162 53 L200 50" stroke="#1d2b2a" stroke-width="2"/>`+EYE(178,36);
+  if(h==='snout') s+=P('142,34 168,28 218,42 218,49 170,52 146,52')+EYE(164,37);
+  if(h==='raptor') s+=P('142,32 170,30 190,40 174,47 146,48')+EYE(163,37);
+  if(h==='duck') s+=P('148,40 110,16 106,23 144,48','fill="#e9874f"')+P('142,36 168,34 192,46 190,53 162,54 146,50')+EYE(162,41);
+  if(h==='dome') s+=P('146,40 172,38 190,50 186,56 160,56 148,52')+E(158,37,17,13,'fill="#e9874f"')+EYE(172,45);
+  if(h==='igu') s+=P('142,36 170,34 194,48 190,55 164,56 146,52')+EYE(164,42);
+  return s;
+}
+const DRAW={
+  big:()=>biped({head:'big'}),
+  spino:()=>biped({head:'snout',sail:1}),
+  raptor:()=>biped({head:'raptor',feathers:1,claw:1}),
+  duck:()=>biped({head:'duck'}),
+  dome:()=>biped({head:'dome'}),
+  igu:()=>biped({head:'igu',thumb:1}),
+  baryo:()=>biped({head:'snout',thumb:1}),
+  edmo:()=>biped({head:'igu'}),
+  compy:()=>biped({head:'raptor'}),
+  ourano:()=>biped({head:'igu',thumb:1,sail:1}),
+  dilo:()=>biped({head:'raptor'})+P('146,33 158,12 164,32','fill="#e9874f"')+P('157,32 172,14 175,33','fill="#e9874f"'),
+  brachio:()=>dk(L(74,88,13,38))+dk(L(132,80,13,46))+P('62,70 6,98 10,104 66,90')+E(108,78,50,24)+P('136,66 170,6 184,10 156,82')+L(84,90,14,36)+L(142,82,14,44)+E(184,11,15,8)+EYE(190,9),
+  diplo:()=>dk(L(78,88,13,38))+dk(L(130,88,13,38))+P('64,72 0,58 2,64 66,92')+E(110,80,48,22)+P('140,70 206,44 210,52 150,92')+L(88,90,14,36)+L(140,90,14,36)+E(213,47,12,7)+EYE(217,45),
+  stego:()=>{let s='';[18,26,32,34,30,24,16].forEach((h,i)=>{const x=68+i*13;s+=P(`${x},72 ${x+6.5},${70-h} ${x+13},72`,SUN)});
+    return s+dk(L(80,92,13,34))+dk(L(138,94,12,32))+P('66,82 10,64 12,72 68,98')+P('16,67 4,52 22,64',BONE)+P('28,71 20,55 33,68',BONE)+E(108,84,48,24)+P('148,82 172,90 170,104 146,100')+L(90,94,14,32)+L(146,96,12,30)+E(179,98,13,8)+EYE(183,96)},
+  cera:()=>dk(L(74,92,14,34))+dk(L(124,92,14,34))+P('58,80 14,86 60,96')+E(100,84,46,28)+dk(E(150,70,26,30))+P('144,68 186,74 200,92 176,104 146,98')+P('160,72 196,44 170,78',BONE)+P('172,73 206,52 180,80',BONE)+P('192,84 204,70 199,90',BONE)+L(84,94,15,32)+L(134,94,15,32)+EYE(168,82),
+  ankylo:()=>{let s='';for(let i=0;i<8;i++)s+=dk(`<circle cx="${66+i*12}" cy="${70+Math.abs(i-3.5)*2.2}" r="6"/>`);
+    return dk(L(78,96,14,30))+dk(L(132,96,14,30))+P('60,86 16,82 60,96')+dk(E(16,84,13,10))+E(108,88,54,22)+s+P('156,86 188,88 196,100 180,108 158,104')+L(88,98,15,28)+L(142,98,15,28)+EYE(176,94)},
+  ptero:()=>P('118,62 6,26 30,40 22,52 60,66')+P('122,62 234,26 210,40 218,52 180,66')+E(120,66,15,10)+P('134,54 104,36 136,50','fill="#e9874f"')+P('128,56 150,50 200,56 152,62')+EYE(146,55)+`<path d="M114 74 l-4 12 M124 74 l2 12" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>`
+};
+const svgDino=(d,cls='')=>`<svg viewBox="0 0 236 132" role="img" aria-label="${d.n}" class="${cls}"><ellipse cx="112" cy="128" rx="90" ry="4" fill="#000" fill-opacity=".12"/><g fill="${d.c}" style="color:${d.c}">${DRAW[d.k]()}</g></svg>`;
+
+/* ---------- data ---------- */
+const DINOS=[
+ {n:'Tyrannosaurus rex',k:'big',c:'#b5543a',len:12,food:'meat',era:'Late Cretaceous, about 67 million years ago',home:'North America',f:'Its biggest teeth were as long as a banana!',fv:'Răng lớn nhất của nó dài bằng quả chuối!',clue:'I am a giant meat-eater with tiny arms.',cv:'Tớ ăn thịt, rất to nhưng tay rất ngắn.'},
+ {n:'Triceratops',k:'cera',c:'#4f8a5b',len:9,food:'plants',era:'Late Cretaceous, about 67 million years ago',home:'North America',f:'It had three horns and a big bony frill around its neck.',fv:'Nó có ba sừng và một cái diềm xương lớn quanh cổ.',clue:'I have three horns on my face.',cv:'Tớ có ba cái sừng trên mặt.'},
+ {n:'Stegosaurus',k:'stego',c:'#3f7f8c',len:9,food:'plants',era:'Late Jurassic, about 150 million years ago',home:'North America',f:'The spikes on its tail are called a thagomizer.',fv:'Bộ gai ở đuôi nó có tên là thagomizer.',clue:'I have big plates on my back and spikes on my tail.',cv:'Tớ có những tấm xương to trên lưng và gai ở đuôi.'},
+ {n:'Brachiosaurus',k:'brachio',c:'#5f86b0',len:22,food:'plants',era:'Late Jurassic, about 150 million years ago',home:'North America',f:'It was about 12 metres tall, as high as a four-storey building.',fv:'Nó cao khoảng 12 mét, bằng một tòa nhà bốn tầng.',clue:'My front legs are longer than my back legs, and I am very tall.',cv:'Chân trước của tớ dài hơn chân sau, và tớ rất cao.'},
+ {n:'Diplodocus',k:'diplo',c:'#8c79b8',len:26,food:'plants',era:'Late Jurassic, about 150 million years ago',home:'North America',f:'Its long, thin tail could swing like a whip.',fv:'Cái đuôi dài và mảnh của nó có thể quất như roi.',clue:'I am super long, with a tail like a whip.',cv:'Tớ cực kỳ dài, có cái đuôi như cây roi.'},
+ {n:'Velociraptor',k:'raptor',c:'#c8603c',len:2,food:'meat',era:'Late Cretaceous, about 73 million years ago',home:'Mongolia, Asia',f:'It was about the size of a turkey and had feathers.',fv:'Nó chỉ to bằng con gà tây và có lông vũ.',clue:'I am small, I have feathers and a big claw on each foot.',cv:'Tớ nhỏ, có lông vũ và một móng vuốt to ở mỗi bàn chân.'},
+ {n:'Spinosaurus',k:'spino',c:'#2f6f7d',len:14,food:'fish',era:'Middle Cretaceous, about 95 million years ago',home:'North Africa',f:'It had a giant sail on its back and caught fish in rivers.',fv:'Nó có một cánh buồm khổng lồ trên lưng và bắt cá ở sông.',clue:'I have a sail on my back and I catch fish.',cv:'Tớ có cánh buồm trên lưng và tớ bắt cá.'},
+ {n:'Ankylosaurus',k:'ankylo',c:'#8b6b4a',len:7,food:'plants',era:'Late Cretaceous, about 67 million years ago',home:'North America',f:'It was covered in bony armour, like a living tank.',fv:'Nó được phủ áo giáp xương, giống như một chiếc xe tăng sống.',clue:'I wear armour like a tank and have a club on my tail.',cv:'Tớ mặc áo giáp như xe tăng và có cái chùy ở đuôi.'},
+ {n:'Pteranodon',k:'ptero',c:'#d07a4a',len:6,lenLabel:'wings',food:'fish',era:'Late Cretaceous, about 85 million years ago',home:'North America',f:'It could fly, but it was not a dinosaur. It was a flying reptile.',fv:'Nó biết bay nhưng không phải khủng long. Nó là bò sát bay.',clue:'I fly with huge wings. I am not really a dinosaur!',cv:'Tớ bay bằng đôi cánh lớn. Tớ không hẳn là khủng long đâu!'},
+ {n:'Parasaurolophus',k:'duck',c:'#5f9e6e',len:9.5,food:'plants',era:'Late Cretaceous, about 75 million years ago',home:'North America',f:'Its long hollow crest may have made sounds like a trumpet.',fv:'Cái mào rỗng dài của nó có thể phát ra tiếng như kèn trumpet.',clue:'I have a long tube on my head that can make sounds.',cv:'Tớ có một cái ống dài trên đầu, có thể tạo ra âm thanh.'},
+ {n:'Pachycephalosaurus',k:'dome',c:'#a36a9b',len:4.5,food:'plants',era:'Late Cretaceous, about 67 million years ago',home:'North America',f:'The bony dome on its head was up to 25 cm thick.',fv:'Cái vòm xương trên đầu nó dày tới 25 cm.',clue:'I have a very thick, round dome on my head.',cv:'Tớ có một cái vòm xương rất dày trên đầu.'},
+ {n:'Iguanodon',k:'igu',c:'#6f8f3a',len:10,food:'plants',era:'Early Cretaceous, about 125 million years ago',home:'Europe',f:'It had a sharp spike on each thumb.',fv:'Nó có một cái gai nhọn ở mỗi ngón tay cái.',clue:'I have a sharp spike on each thumb.',cv:'Tớ có một cái gai nhọn ở mỗi ngón cái.'},
+ {n:'Allosaurus',k:'big',c:'#9a6b3f',len:9,food:'meat',era:'Late Jurassic, about 150 million years ago',home:'North America',f:'It was a top hunter about 80 million years before T. rex lived.',fv:'Nó là thợ săn đáng sợ, sống trước khủng long bạo chúa khoảng 80 triệu năm.',clue:'I am a big Jurassic meat-eater with little horns above my eyes.',cv:'Tớ là loài ăn thịt to lớn thời kỷ Jura, có sừng nhỏ phía trên mắt.'},
+ {n:'Giganotosaurus',k:'big',c:'#7d4f6b',len:12,food:'meat',era:'Late Cretaceous, about 98 million years ago',home:'Argentina, South America',f:'It was one of the biggest meat-eaters ever, as long as T. rex.',fv:'Nó là một trong những loài ăn thịt lớn nhất, dài bằng khủng long bạo chúa.',clue:'I am a giant meat-eater from South America.',cv:'Tớ là loài ăn thịt khổng lồ ở Nam Mỹ.'},
+ {n:'Carnotaurus',k:'big',c:'#c24a4a',len:8,food:'meat',era:'Late Cretaceous, about 70 million years ago',home:'Argentina, South America',f:'Its name means ‘meat-eating bull’, because it had two horns.',fv:'Tên nó nghĩa là ‘bò tót ăn thịt’, vì nó có hai cái sừng.',clue:'I have two horns like a bull and even tinier arms than T. rex.',cv:'Tớ có hai sừng như con bò và tay còn ngắn hơn khủng long bạo chúa.'},
+ {n:'Baryonyx',k:'baryo',c:'#4a7a6a',len:9,food:'fish',era:'Early Cretaceous, about 125 million years ago',home:'England, Europe',f:'Its name means ‘heavy claw’, for the huge claw on each thumb.',fv:'Tên nó nghĩa là ‘móng vuốt nặng’, vì móng vuốt to ở mỗi ngón cái.',clue:'I have a long snout like a crocodile and I catch fish, but I have no sail.',cv:'Tớ có mõm dài như cá sấu và bắt cá, nhưng không có cánh buồm.'},
+ {n:'Dilophosaurus',k:'dilo',c:'#5d8a3c',len:7,food:'meat',era:'Early Jurassic, about 193 million years ago',home:'North America',f:'It lived about 190 million years ago, long before T. rex.',fv:'Nó sống cách đây khoảng 190 triệu năm, trước khủng long bạo chúa rất lâu.',clue:'I have two thin crests on my head.',cv:'Tớ có hai cái mào mỏng trên đầu.'},
+ {n:'Deinonychus',k:'raptor',c:'#7a5a9a',len:3.4,food:'meat',era:'Early Cretaceous, about 115 million years ago',home:'North America',f:'Its name means ‘terrible claw’.',fv:'Tên nó nghĩa là ‘móng vuốt khủng khiếp’.',clue:'I am a fast feathered hunter, bigger than Velociraptor.',cv:'Tớ là thợ săn nhanh nhẹn có lông vũ, to hơn Velociraptor.'},
+ {n:'Microraptor',k:'raptor',c:'#3d5a8a',len:0.8,food:'meat',era:'Early Cretaceous, about 120 million years ago',home:'China, Asia',f:'It had feathered wings on its arms and legs: four wings!',fv:'Nó có cánh lông vũ ở cả tay và chân: bốn cánh!',clue:'I am tiny and I have four feathered wings.',cv:'Tớ rất nhỏ và có bốn cánh lông vũ.'},
+ {n:'Compsognathus',k:'compy',c:'#b0864a',len:1,food:'meat',era:'Late Jurassic, about 150 million years ago',home:'Germany, Europe',f:'It was about the size of a chicken and ran very fast.',fv:'Nó chỉ to bằng con gà và chạy rất nhanh.',clue:'I am a tiny meat-eater, as small as a chicken.',cv:'Tớ là loài ăn thịt tí hon, nhỏ như con gà.'},
+ {n:'Apatosaurus',k:'diplo',c:'#6e8fa0',len:22,food:'plants',era:'Late Jurassic, about 150 million years ago',home:'North America',f:'It was as heavy as about four elephants.',fv:'Nó nặng bằng khoảng bốn con voi.',clue:'I have a long neck that is very thick and strong.',cv:'Tớ có cái cổ dài, rất to và khỏe.'},
+ {n:'Argentinosaurus',k:'diplo',c:'#9a8a5a',len:35,food:'plants',era:'Late Cretaceous, about 95 million years ago',home:'Argentina, South America',f:'It was one of the biggest animals ever to walk on land.',fv:'Nó là một trong những động vật lớn nhất từng đi trên mặt đất.',clue:'I am almost as long as three school buses!',cv:'Tớ dài gần bằng ba chiếc xe buýt!'},
+ {n:'Styracosaurus',k:'cera',c:'#8a6a3a',len:5.5,food:'plants',era:'Late Cretaceous, about 75 million years ago',home:'North America',f:'It had long spikes around its frill, like a crown.',fv:'Nó có những cái gai dài quanh diềm cổ, như một chiếc vương miện.',clue:'I have one big nose horn and long spikes on my frill.',cv:'Tớ có một sừng to trên mũi và gai dài trên diềm cổ.'},
+ {n:'Protoceratops',k:'cera',c:'#b08a5a',len:1.8,food:'plants',era:'Late Cretaceous, about 75 million years ago',home:'Mongolia, Asia',f:'It was about the size of a sheep.',fv:'Nó chỉ to bằng con cừu.',clue:'I am as small as a sheep, with a frill but no long horns.',cv:'Tớ nhỏ bằng con cừu, có diềm cổ nhưng không có sừng dài.'},
+ {n:'Kentrosaurus',k:'stego',c:'#6a8a5a',len:4.5,food:'plants',era:'Late Jurassic, about 152 million years ago',home:'Tanzania, Africa',f:'It had long spikes on its shoulders, back and tail.',fv:'Nó có gai dài ở vai, lưng và đuôi.',clue:'I look like a small Stegosaurus with lots of long spikes.',cv:'Tớ giống một con Stegosaurus nhỏ với rất nhiều gai dài.'},
+ {n:'Euoplocephalus',k:'ankylo',c:'#6b6b5a',len:6,food:'plants',era:'Late Cretaceous, about 76 million years ago',home:'North America',f:'Even its eyelids were covered in bony armour!',fv:'Ngay cả mí mắt của nó cũng có áo giáp xương!',clue:'I have a tail club, and even my eyelids have armour.',cv:'Tớ có chùy ở đuôi, và cả mí mắt cũng có áo giáp.'},
+ {n:'Edmontosaurus',k:'edmo',c:'#4f7f6f',len:12,food:'plants',era:'Late Cretaceous, about 67 million years ago',home:'North America',f:'It had more than a thousand small teeth for chewing plants.',fv:'Nó có hơn một nghìn chiếc răng nhỏ để nhai cây cỏ.',clue:'I have a flat beak like a duck and no crest on my head.',cv:'Tớ có mỏ dẹt như con vịt và không có mào trên đầu.'},
+ {n:'Maiasaura',k:'edmo',c:'#a07a5a',len:9,food:'plants',era:'Late Cretaceous, about 77 million years ago',home:'North America',f:'Its name means ‘good mother lizard’. It looked after its babies in nests.',fv:'Tên nó nghĩa là ‘thằn lằn mẹ hiền’. Nó chăm sóc con trong tổ.',clue:'My name means good mother lizard.',cv:'Tên tớ nghĩa là thằn lằn mẹ hiền.'},
+ {n:'Quetzalcoatlus',k:'ptero',c:'#b0603a',len:10,lenLabel:'wings',food:'meat',era:'Late Cretaceous, about 68 million years ago',home:'North America',f:'It was as tall as a giraffe and could fly. It was a flying reptile, not a dinosaur.',fv:'Nó cao bằng hươu cao cổ và biết bay. Nó là bò sát bay, không phải khủng long.',clue:'I am a flying reptile as tall as a giraffe.',cv:'Tớ là bò sát bay cao bằng hươu cao cổ.'},
+ {n:'Therizinosaurus',k:'igu',c:'#8a7a4a',len:10,food:'plants',era:'Late Cretaceous, about 70 million years ago',home:'Mongolia, Asia',f:'Its hand claws were longer than a school ruler, but it ate plants.',fv:'Móng vuốt ở tay nó dài hơn cây thước kẻ, nhưng nó lại ăn cây cỏ.',clue:'I have giant claws, but I eat plants.',cv:'Tớ có móng vuốt khổng lồ nhưng tớ ăn cây cỏ.'},
+ {n:'Albertosaurus',k:'big',c:'#a85a3a',len:9,food:'meat',era:'Late Cretaceous, about 71 million years ago',home:'Canada, North America',f:'Many were found together, so they may have hunted in groups.',fv:'Người ta tìm thấy nhiều con ở cùng một chỗ, nên có thể chúng săn mồi theo bầy.',clue:'I am a smaller cousin of T. rex from Canada.',cv:'Tớ là họ hàng nhỏ hơn của khủng long bạo chúa, sống ở Ca-na-đa.'},
+ {n:'Tarbosaurus',k:'big',c:'#8e4a3e',len:10,food:'meat',era:'Late Cretaceous, about 70 million years ago',home:'Mongolia, Asia',f:'It was a close cousin of T. rex that lived in Asia.',fv:'Nó là họ hàng gần của khủng long bạo chúa, sống ở châu Á.',clue:'I look like T. rex, but I lived in Asia.',cv:'Tớ trông giống khủng long bạo chúa nhưng sống ở châu Á.'},
+ {n:'Ceratosaurus',k:'big',c:'#b06a4a',len:6,food:'meat',era:'Late Jurassic, about 150 million years ago',home:'North America',f:'It had a horn on its nose and bony bumps above its eyes.',fv:'Nó có một cái sừng trên mũi và những cục xương phía trên mắt.',clue:'I eat meat and I have a horn on my nose.',cv:'Tớ ăn thịt và có một cái sừng trên mũi.'},
+ {n:'Suchomimus',k:'baryo',c:'#5a7a5a',len:10,food:'fish',era:'Early Cretaceous, about 120 million years ago',home:'Niger, Africa',f:'Its name means ‘crocodile mimic’, because its snout looked like a crocodile’s.',fv:'Tên nó nghĩa là ‘bắt chước cá sấu’, vì mõm nó giống mõm cá sấu.',clue:'I am a fish-eater from Africa with a crocodile snout.',cv:'Tớ ăn cá, sống ở châu Phi và có mõm như cá sấu.'},
+ {n:'Cryolophosaurus',k:'dilo',c:'#4a6a8a',len:6.5,food:'meat',era:'Early Jurassic, about 190 million years ago',home:'Antarctica',f:'It lived in Antarctica, which was much warmer back then.',fv:'Nó sống ở châu Nam Cực, nơi hồi đó ấm hơn bây giờ rất nhiều.',clue:'I lived in Antarctica and have a crest on my head.',cv:'Tớ sống ở châu Nam Cực và có mào trên đầu.'},
+ {n:'Utahraptor',k:'raptor',c:'#9a4a3a',len:6,food:'meat',era:'Early Cretaceous, about 135 million years ago',home:'North America',f:'It was the biggest raptor ever found, longer than a car.',fv:'Nó là loài raptor lớn nhất từng được tìm thấy, dài hơn một chiếc ô tô.',clue:'I am the biggest raptor of all.',cv:'Tớ là loài raptor to nhất.'},
+ {n:'Coelophysis',k:'compy',c:'#a07a3a',len:3,food:'meat',era:'Late Triassic, about 210 million years ago',home:'North America',f:'Hundreds of them were found together in one place.',fv:'Người ta tìm thấy hàng trăm con ở cùng một chỗ.',clue:'I am a thin, fast hunter from the Triassic.',cv:'Tớ là thợ săn mảnh khảnh, nhanh nhẹn từ kỷ Tam Điệp.'},
+ {n:'Herrerasaurus',k:'compy',c:'#8a5a4a',len:4,food:'meat',era:'Late Triassic, about 230 million years ago',home:'Argentina, South America',f:'It was one of the very first dinosaurs.',fv:'Nó là một trong những loài khủng long đầu tiên.',clue:'I am one of the very first dinosaurs, from Argentina.',cv:'Tớ là một trong những khủng long đầu tiên, sống ở Ác-hen-ti-na.'},
+ {n:'Sinosauropteryx',k:'compy',c:'#c87a3a',len:1,food:'meat',era:'Early Cretaceous, about 124 million years ago',home:'China, Asia',f:'It was the first dinosaur found with feathers. Its tail had orange and white stripes.',fv:'Nó là khủng long đầu tiên được tìm thấy có lông vũ. Đuôi nó có sọc cam và trắng.',clue:'My tail has orange and white stripes.',cv:'Đuôi tớ có sọc cam và trắng.'},
+ {n:'Camarasaurus',k:'brachio',c:'#6a7fa0',len:18,food:'plants',era:'Late Jurassic, about 150 million years ago',home:'North America',f:'It is one of the most common big dinosaurs found in North America.',fv:'Nó là một trong những loài khủng long lớn được tìm thấy nhiều nhất ở Bắc Mỹ.',clue:'I am a big long-neck with a short, boxy head.',cv:'Tớ là loài cổ dài to lớn với cái đầu ngắn, vuông.'},
+ {n:'Giraffatitan',k:'brachio',c:'#7a8ab0',len:22,food:'plants',era:'Late Jurassic, about 150 million years ago',home:'Tanzania, Africa',f:'Its name means ‘giant giraffe’.',fv:'Tên nó nghĩa là ‘hươu cao cổ khổng lồ’.',clue:'I am a giant, giraffe-like dinosaur from Africa.',cv:'Tớ là khủng long khổng lồ giống hươu cao cổ, sống ở châu Phi.'},
+ {n:'Mamenchisaurus',k:'diplo',c:'#7a9a8a',len:22,food:'plants',era:'Late Jurassic, about 160 million years ago',home:'China, Asia',f:'Its neck was about half as long as its whole body.',fv:'Cổ nó dài bằng khoảng một nửa cả cơ thể.',clue:'My neck is half as long as my whole body.',cv:'Cổ tớ dài bằng nửa cơ thể tớ.'},
+ {n:'Nigersaurus',k:'diplo',c:'#8a9a6a',len:9,food:'plants',era:'Early Cretaceous, about 110 million years ago',home:'Niger, Africa',f:'Its wide mouth had more than 500 teeth, like a vacuum cleaner for plants.',fv:'Cái miệng rộng của nó có hơn 500 chiếc răng, như một máy hút bụi cho cây cỏ.',clue:'My mouth is wide and flat, like a vacuum cleaner.',cv:'Miệng tớ rộng và dẹt như máy hút bụi.'},
+ {n:'Amargasaurus',k:'diplo',c:'#a08a6a',len:10,food:'plants',era:'Early Cretaceous, about 125 million years ago',home:'Argentina, South America',f:'It had two rows of tall spines along its neck.',fv:'Nó có hai hàng gai cao dọc theo cổ.',clue:'I have two rows of spikes along my neck.',cv:'Tớ có hai hàng gai dọc theo cổ.'},
+ {n:'Dreadnoughtus',k:'diplo',c:'#7a7a9a',len:26,food:'plants',era:'Late Cretaceous, about 76 million years ago',home:'Argentina, South America',f:'Its name means ‘fears nothing’, because it was too big to be scared.',fv:'Tên nó nghĩa là ‘không sợ gì cả’, vì nó quá to để phải sợ ai.',clue:'I am a huge long-neck whose name means fears nothing.',cv:'Tớ là loài cổ dài khổng lồ, tên tớ nghĩa là không sợ gì cả.'},
+ {n:'Corythosaurus',k:'duck',c:'#6a9a7a',len:9,food:'plants',era:'Late Cretaceous, about 76 million years ago',home:'North America',f:'Its round crest looked like a helmet from ancient Greece.',fv:'Cái mào tròn của nó trông như chiếc mũ chiến binh Hy Lạp cổ.',clue:'I have a round crest like a helmet.',cv:'Tớ có cái mào tròn như chiếc mũ.'},
+ {n:'Shantungosaurus',k:'edmo',c:'#5a8a7a',len:15,food:'plants',era:'Late Cretaceous, about 72 million years ago',home:'China, Asia',f:'It was the biggest duck-billed dinosaur ever found.',fv:'Nó là loài khủng long mỏ vịt lớn nhất từng được tìm thấy.',clue:'I am the biggest duck-billed dinosaur.',cv:'Tớ là khủng long mỏ vịt to nhất.'},
+ {n:'Stegoceras',k:'dome',c:'#9a7a9a',len:2,food:'plants',era:'Late Cretaceous, about 75 million years ago',home:'North America',f:'It was about the size of a goat, with a bony dome on its head.',fv:'Nó chỉ to bằng con dê và có vòm xương trên đầu.',clue:'I am a small dome-head, as big as a goat.',cv:'Tớ là loài đầu vòm nhỏ, to bằng con dê.'},
+ {n:'Torosaurus',k:'cera',c:'#6a8a4a',len:8,food:'plants',era:'Late Cretaceous, about 67 million years ago',home:'North America',f:'It had one of the biggest skulls of any land animal ever.',fv:'Nó có một trong những hộp sọ lớn nhất của mọi động vật trên cạn.',clue:'My frill is huge, with two big holes in it.',cv:'Diềm cổ của tớ rất to, có hai lỗ lớn.'},
+ {n:'Pachyrhinosaurus',k:'cera',c:'#9a7a4a',len:6,food:'plants',era:'Late Cretaceous, about 72 million years ago',home:'North America',f:'Instead of a nose horn, it had a big, thick bump.',fv:'Thay vì sừng trên mũi, nó có một cục u to và dày.',clue:'I have a thick bump on my nose instead of a horn.',cv:'Tớ có một cục u dày trên mũi thay vì sừng.'},
+ {n:'Psittacosaurus',k:'igu',c:'#9aa04a',len:2,food:'plants',era:'Early Cretaceous, about 120 million years ago',home:'China, Asia',f:'Its name means ‘parrot lizard’, because it had a beak like a parrot.',fv:'Tên nó nghĩa là ‘thằn lằn vẹt’, vì nó có mỏ giống con vẹt.',clue:'I have a beak like a parrot.',cv:'Tớ có cái mỏ giống con vẹt.'},
+ {n:'Ouranosaurus',k:'ourano',c:'#7a9a5a',len:7,food:'plants',era:'Early Cretaceous, about 115 million years ago',home:'Niger, Africa',f:'It had a tall sail on its back, like Spinosaurus, but it ate plants.',fv:'Nó có cánh buồm cao trên lưng giống Spinosaurus, nhưng lại ăn cây cỏ.',clue:'I have a sail on my back, but I eat plants.',cv:'Tớ có cánh buồm trên lưng nhưng tớ ăn cây cỏ.'},
+ {n:'Borealopelta',k:'ankylo',c:'#9a6a4a',len:5.5,food:'plants',era:'Early Cretaceous, about 112 million years ago',home:'Canada, North America',f:'Its fossil is so well kept that it looks like a stone statue.',fv:'Hóa thạch của nó được giữ gìn tốt đến mức trông như một bức tượng đá.',clue:'My fossil is so perfect, I look like a stone statue.',cv:'Hóa thạch của tớ hoàn hảo đến mức trông như tượng đá.'},
+ {n:'Minmi',k:'ankylo',c:'#7a6a4a',len:3,food:'plants',era:'Early Cretaceous, about 115 million years ago',home:'Australia',f:'It is one of the best-known dinosaurs from Australia.',fv:'Nó là một trong những loài khủng long nổi tiếng nhất ở Ô-xtrây-li-a.',clue:'I am a small armoured dinosaur from Australia.',cv:'Tớ là khủng long nhỏ có áo giáp, sống ở Ô-xtrây-li-a.'},
+ {n:'Huayangosaurus',k:'stego',c:'#4a7a7a',len:4.5,food:'plants',era:'Middle Jurassic, about 165 million years ago',home:'China, Asia',f:'It is one of the oldest stegosaurs ever found.',fv:'Nó là một trong những loài khủng long phiến sừng lâu đời nhất từng được tìm thấy.',clue:'I am a small, early stegosaur from China.',cv:'Tớ là loài khủng long phiến sừng nhỏ, cổ xưa, sống ở Trung Quốc.'},
+ {n:'Rhamphorhynchus',k:'ptero',c:'#a0704a',len:1.8,lenLabel:'wings',food:'fish',era:'Late Jurassic, about 150 million years ago',home:'Germany, Europe',f:'It had a long tail with a diamond shape at the end. It was a flying reptile, not a dinosaur.',fv:'Nó có cái đuôi dài với hình thoi ở cuối. Nó là bò sát bay, không phải khủng long.',clue:'I am a flying reptile with a long tail.',cv:'Tớ là bò sát bay có cái đuôi dài.'}
+];
+const MAXL=Math.max(...DINOS.map(d=>d.len));
+const DS=DINOS.slice().sort((a,b)=>a.n.localeCompare(b.n,'en'));
+const FOOD={meat:['Meat','Thịt'],plants:['Plants','Cây cỏ'],fish:['Fish','Cá']};
+// code, English name, capital, continent, Vietnamese name, Vietnamese capital
+const C=`VN|Vietnam|Hanoi|Asia|Việt Nam|Hà Nội
+LA|Laos|Vientiane|Asia|Lào|Viêng Chăn
+KH|Cambodia|Phnom Penh|Asia|Campuchia|Phnôm Pênh
+TH|Thailand|Bangkok|Asia|Thái Lan|Băng Cốc
+MY|Malaysia|Kuala Lumpur|Asia|Malaysia|Kuala Lumpur
+SG|Singapore|Singapore|Asia|Singapore|Singapore
+ID|Indonesia|Jakarta|Asia|Indonesia|Gia-các-ta
+PH|Philippines|Manila|Asia|Philippines|Ma-ni-la
+MM|Myanmar|Naypyidaw|Asia|Myanmar|Nay Pyi Taw
+CN|China|Beijing|Asia|Trung Quốc|Bắc Kinh
+JP|Japan|Tokyo|Asia|Nhật Bản|Tô-ky-ô
+KR|South Korea|Seoul|Asia|Hàn Quốc|Xơ-un
+IN|India|New Delhi|Asia|Ấn Độ|Niu Đê-li
+MN|Mongolia|Ulaanbaatar|Asia|Mông Cổ|U-lan Ba-to
+NP|Nepal|Kathmandu|Asia|Nê-pan|Cát-man-đu
+PK|Pakistan|Islamabad|Asia|Pa-ki-xtan|I-xla-ma-bát
+SA|Saudi Arabia|Riyadh|Asia|Ả Rập Xê Út|Ri-át
+AE|United Arab Emirates|Abu Dhabi|Asia|Các Tiểu vương quốc Ả Rập Thống nhất|Abu Dhabi
+TR|Turkey|Ankara|Asia|Thổ Nhĩ Kỳ|An-ca-ra
+AF|Afghanistan|Kabul|Asia|Áp-ga-ni-xtan|Ca-bun
+AM|Armenia|Yerevan|Asia|Ác-mê-ni-a|Ê-rê-van
+AZ|Azerbaijan|Baku|Asia|A-déc-bai-gian|Ba-cu
+BH|Bahrain|Manama|Asia|Ba-ranh|Manama
+BD|Bangladesh|Dhaka|Asia|Băng-la-đét|Dhaka
+BT|Bhutan|Thimphu|Asia|Bu-tan|Thimphu
+BN|Brunei|Bandar Seri Begawan|Asia|Bru-nây|Bandar Seri Begawan
+GE|Georgia|Tbilisi|Asia|Gru-di-a|Tbi-li-xi
+IR|Iran|Tehran|Asia|I-ran|Tê-hê-ran
+IQ|Iraq|Baghdad|Asia|I-rắc|Bát-đa
+JO|Jordan|Amman|Asia|Gioóc-đa-ni|Am-man
+KZ|Kazakhstan|Astana|Asia|Ca-dắc-xtan|Astana
+KW|Kuwait|Kuwait City|Asia|Cô-oét|Thành phố Cô-oét
+KG|Kyrgyzstan|Bishkek|Asia|Cư-rơ-gư-xtan|Bishkek
+LB|Lebanon|Beirut|Asia|Li-băng|Bê-rút
+MV|Maldives|Malé|Asia|Man-đi-vơ|Malé
+KP|North Korea|Pyongyang|Asia|Triều Tiên|Bình Nhưỡng
+OM|Oman|Muscat|Asia|Ô-man|Muscat
+QA|Qatar|Doha|Asia|Ca-ta|Đô-ha
+LK|Sri Lanka|Sri Jayawardenepura Kotte|Asia|Xri Lan-ca|Sri Jayawardenepura Kotte
+SY|Syria|Damascus|Asia|Xy-ri|Đa-mát
+TJ|Tajikistan|Dushanbe|Asia|Ta-gi-ki-xtan|Dushanbe
+TL|Timor-Leste|Dili|Asia|Đông Ti-mo|Đi-li
+TM|Turkmenistan|Ashgabat|Asia|Tuốc-mê-ni-xtan|Ashgabat
+UZ|Uzbekistan|Tashkent|Asia|U-dơ-bê-ki-xtan|Ta-sken
+YE|Yemen|Sanaa|Asia|Y-ê-men|Xa-na
+GB|United Kingdom|London|Europe|Vương quốc Anh|Luân Đôn
+FR|France|Paris|Europe|Pháp|Pa-ri
+DE|Germany|Berlin|Europe|Đức|Béc-lin
+IT|Italy|Rome|Europe|Ý|Rô-ma
+ES|Spain|Madrid|Europe|Tây Ban Nha|Ma-đrít
+PT|Portugal|Lisbon|Europe|Bồ Đào Nha|Li-xbon
+NL|Netherlands|Amsterdam|Europe|Hà Lan|Am-xtéc-đam
+BE|Belgium|Brussels|Europe|Bỉ|Brúc-xen
+CH|Switzerland|Bern|Europe|Thụy Sĩ|Bern
+AT|Austria|Vienna|Europe|Áo|Viên
+IE|Ireland|Dublin|Europe|Ai-len|Đu-blin
+DK|Denmark|Copenhagen|Europe|Đan Mạch|Cô-pen-ha-gen
+SE|Sweden|Stockholm|Europe|Thụy Điển|Xtốc-khôm
+NO|Norway|Oslo|Europe|Na Uy|Ô-xlô
+FI|Finland|Helsinki|Europe|Phần Lan|Hen-xin-ki
+PL|Poland|Warsaw|Europe|Ba Lan|Vác-sa-va
+GR|Greece|Athens|Europe|Hy Lạp|A-ten
+RU|Russia|Moscow|Europe|Nga|Mát-xcơ-va
+AL|Albania|Tirana|Europe|An-ba-ni|Ti-ra-na
+AD|Andorra|Andorra la Vella|Europe|An-đô-ra|Andorra la Vella
+BY|Belarus|Minsk|Europe|Bê-la-rút|Min-xcơ
+BA|Bosnia and Herzegovina|Sarajevo|Europe|Bô-xni-a và Héc-xê-gô-vi-na|Xa-ra-ê-vô
+BG|Bulgaria|Sofia|Europe|Bun-ga-ri|Xô-phi-a
+HR|Croatia|Zagreb|Europe|Crô-a-ti-a|Da-grép
+CY|Cyprus|Nicosia|Europe|Síp|Ni-cô-xi-a
+CZ|Czechia|Prague|Europe|Séc|Pra-ha
+EE|Estonia|Tallinn|Europe|E-xtô-ni-a|Ta-lin
+HU|Hungary|Budapest|Europe|Hung-ga-ri|Bu-đa-pét
+IS|Iceland|Reykjavík|Europe|Ai-xơ-len|Rây-ki-a-vích
+LV|Latvia|Riga|Europe|Lát-vi-a|Ri-ga
+LI|Liechtenstein|Vaduz|Europe|Lích-ten-xtai|Vaduz
+LT|Lithuania|Vilnius|Europe|Lít-va|Vin-ni-út
+LU|Luxembourg|Luxembourg|Europe|Lúc-xăm-bua|Lúc-xăm-bua
+MT|Malta|Valletta|Europe|Man-ta|Va-lét-ta
+MD|Moldova|Chișinău|Europe|Môn-đô-va|Ki-si-nhốp
+MC|Monaco|Monaco|Europe|Mô-na-cô|Mô-na-cô
+ME|Montenegro|Podgorica|Europe|Môn-tê-nê-grô|Podgorica
+MK|North Macedonia|Skopje|Europe|Bắc Ma-xê-đô-ni-a|Xcốp-li-ê
+RO|Romania|Bucharest|Europe|Ru-ma-ni|Bu-ca-rét
+SM|San Marino|San Marino|Europe|San Ma-ri-nô|San Ma-ri-nô
+RS|Serbia|Belgrade|Europe|Xéc-bi-a|Bê-ô-grát
+SK|Slovakia|Bratislava|Europe|Xlô-va-ki-a|Bra-ti-xla-va
+SI|Slovenia|Ljubljana|Europe|Xlô-ven-ni-a|Ljubljana
+UA|Ukraine|Kyiv|Europe|U-crai-na|Ki-ép
+VA|Vatican City|Vatican City|Europe|Va-ti-căng|Thành Va-ti-căng
+US|United States|Washington, D.C.|Americas|Hoa Kỳ|Oa-sinh-tơn
+CA|Canada|Ottawa|Americas|Ca-na-đa|Ốt-ta-oa
+MX|Mexico|Mexico City|Americas|Mê-hi-cô|Thành phố Mê-hi-cô
+CU|Cuba|Havana|Americas|Cu Ba|La Ha-ba-na
+BR|Brazil|Brasília|Americas|Bra-xin|Bra-xi-li-a
+AR|Argentina|Buenos Aires|Americas|Ác-hen-ti-na|Bu-ê-nốt Ai-rét
+CL|Chile|Santiago|Americas|Chi-lê|Xan-ti-a-gô
+PE|Peru|Lima|Americas|Pê-ru|Li-ma
+CO|Colombia|Bogotá|Americas|Cô-lôm-bi-a|Bô-gô-ta
+AG|Antigua and Barbuda|St. John's|Americas|An-ti-gua và Bác-bu-đa|St. John's
+BS|Bahamas|Nassau|Americas|Ba-ha-ma|Nassau
+BB|Barbados|Bridgetown|Americas|Bác-ba-đốt|Bridgetown
+BZ|Belize|Belmopan|Americas|Bê-li-xê|Belmopan
+BO|Bolivia|Sucre|Americas|Bô-li-vi-a|Xu-crê
+CR|Costa Rica|San José|Americas|Cô-xta Ri-ca|Xan Hô-xê
+DM|Dominica|Roseau|Americas|Đô-mi-ni-ca|Roseau
+DO|Dominican Republic|Santo Domingo|Americas|Cộng hòa Đô-mi-ni-ca|Xan-tô Đô-min-gô
+EC|Ecuador|Quito|Americas|Ê-cu-a-đo|Ki-tô
+SV|El Salvador|San Salvador|Americas|En Xan-va-đo|Xan Xan-va-đo
+GD|Grenada|St. George's|Americas|Grê-na-đa|St. George's
+GT|Guatemala|Guatemala City|Americas|Goa-tê-ma-la|Thành phố Goa-tê-ma-la
+GY|Guyana|Georgetown|Americas|Guy-a-na|Georgetown
+HT|Haiti|Port-au-Prince|Americas|Ha-i-ti|Port-au-Prince
+HN|Honduras|Tegucigalpa|Americas|Hôn-đu-rát|Tegucigalpa
+JM|Jamaica|Kingston|Americas|Gia-mai-ca|Kinh-xtơn
+NI|Nicaragua|Managua|Americas|Ni-ca-ra-goa|Ma-na-goa
+PA|Panama|Panama City|Americas|Pa-na-ma|Thành phố Pa-na-ma
+PY|Paraguay|Asunción|Americas|Pa-ra-goay|A-xun-xi-ôn
+KN|Saint Kitts and Nevis|Basseterre|Americas|Xanh Kít và Nê-vít|Basseterre
+LC|Saint Lucia|Castries|Americas|Xanh Lu-xi-a|Castries
+VC|Saint Vincent and the Grenadines|Kingstown|Americas|Xanh Vin-xen và Grê-na-đin|Kingstown
+SR|Suriname|Paramaribo|Americas|Xu-ri-nam|Paramaribo
+TT|Trinidad and Tobago|Port of Spain|Americas|Tri-ni-đát và Tô-ba-gô|Port of Spain
+UY|Uruguay|Montevideo|Americas|U-ru-goay|Môn-tê-vi-đê-ô
+VE|Venezuela|Caracas|Americas|Vê-nê-xu-ê-la|Ca-ra-cát
+EG|Egypt|Cairo|Africa|Ai Cập|Cai-rô
+MA|Morocco|Rabat|Africa|Ma-rốc|Ra-bát
+NG|Nigeria|Abuja|Africa|Ni-giê-ri-a|A-bu-gia
+KE|Kenya|Nairobi|Africa|Kê-ni-a|Nai-rô-bi
+ET|Ethiopia|Addis Ababa|Africa|Ê-ti-ô-pi-a|A-đi A-ba-ba
+GH|Ghana|Accra|Africa|Ga-na|A-cra
+ZA|South Africa|Pretoria|Africa|Nam Phi|Prê-tô-ri-a
+DZ|Algeria|Algiers|Africa|An-giê-ri|An-giê
+AO|Angola|Luanda|Africa|Ăng-gô-la|Lu-an-đa
+BJ|Benin|Porto-Novo|Africa|Bê-nanh|Porto-Novo
+BW|Botswana|Gaborone|Africa|Bốt-xoa-na|Gaborone
+BF|Burkina Faso|Ouagadougou|Africa|Buốc-ki-na Pha-xô|Ouagadougou
+BI|Burundi|Gitega|Africa|Bu-run-đi|Gitega
+CV|Cabo Verde|Praia|Africa|Cáp-ve|Praia
+CM|Cameroon|Yaoundé|Africa|Ca-mơ-run|Ya-un-đê
+CF|Central African Republic|Bangui|Africa|Cộng hòa Trung Phi|Bangui
+TD|Chad|N'Djamena|Africa|Sát|N'Djamena
+KM|Comoros|Moroni|Africa|Cô-mo|Moroni
+CG|Republic of the Congo|Brazzaville|Africa|Cộng hòa Công-gô|Brazzaville
+CD|DR Congo|Kinshasa|Africa|Cộng hòa Dân chủ Công-gô|Kin-sa-sa
+CI|Côte d'Ivoire|Yamoussoukro|Africa|Bờ Biển Ngà|Yamoussoukro
+DJ|Djibouti|Djibouti|Africa|Gi-bu-ti|Gi-bu-ti
+GQ|Equatorial Guinea|Malabo|Africa|Ghi-nê Xích Đạo|Malabo
+ER|Eritrea|Asmara|Africa|Ê-ri-tơ-ri-a|Asmara
+SZ|Eswatini|Mbabane|Africa|Ê-xoa-ti-ni|Mbabane
+GA|Gabon|Libreville|Africa|Ga-bông|Libreville
+GM|Gambia|Banjul|Africa|Găm-bi-a|Banjul
+GN|Guinea|Conakry|Africa|Ghi-nê|Conakry
+GW|Guinea-Bissau|Bissau|Africa|Ghi-nê Bít-xao|Bissau
+LS|Lesotho|Maseru|Africa|Lê-xô-thô|Maseru
+LR|Liberia|Monrovia|Africa|Li-bê-ri-a|Monrovia
+LY|Libya|Tripoli|Africa|Li-bi|Tri-pô-li
+MG|Madagascar|Antananarivo|Africa|Ma-đa-ga-xca|Antananarivo
+MW|Malawi|Lilongwe|Africa|Ma-la-uy|Lilongwe
+ML|Mali|Bamako|Africa|Ma-li|Ba-ma-cô
+MR|Mauritania|Nouakchott|Africa|Mô-ri-ta-ni|Nouakchott
+MU|Mauritius|Port Louis|Africa|Mô-ri-xơ|Port Louis
+MZ|Mozambique|Maputo|Africa|Mô-dăm-bích|Ma-pu-tô
+NA|Namibia|Windhoek|Africa|Na-mi-bi-a|Windhoek
+NE|Niger|Niamey|Africa|Ni-giê|Niamey
+RW|Rwanda|Kigali|Africa|Ru-an-đa|Ki-ga-li
+ST|São Tomé and Príncipe|São Tomé|Africa|Xao Tô-mê và Prin-xi-pê|São Tomé
+SN|Senegal|Dakar|Africa|Xê-nê-gan|Đa-ca
+SC|Seychelles|Victoria|Africa|Xây-sen|Victoria
+SL|Sierra Leone|Freetown|Africa|Xi-ê-ra Lê-ôn|Freetown
+SO|Somalia|Mogadishu|Africa|Xô-ma-li|Mô-ga-đi-su
+SS|South Sudan|Juba|Africa|Nam Xu-đăng|Juba
+SD|Sudan|Khartoum|Africa|Xu-đăng|Khác-tum
+TZ|Tanzania|Dodoma|Africa|Tan-da-ni-a|Đô-đô-ma
+TG|Togo|Lomé|Africa|Tô-gô|Lô-mê
+TN|Tunisia|Tunis|Africa|Tuy-ni-di|Tuy-nít
+UG|Uganda|Kampala|Africa|U-gan-đa|Cam-pa-la
+ZM|Zambia|Lusaka|Africa|Dăm-bi-a|Lu-xa-ca
+ZW|Zimbabwe|Harare|Africa|Dim-ba-bu-ê|Ha-ra-rê
+AU|Australia|Canberra|Oceania|Ô-xtrây-li-a|Can-bê-ra
+NZ|New Zealand|Wellington|Oceania|Niu Di-lân|Oen-linh-tơn
+FJ|Fiji|Suva|Oceania|Phi-gi|Suva
+KI|Kiribati|Tarawa|Oceania|Ki-ri-ba-ti|Tarawa
+MH|Marshall Islands|Majuro|Oceania|Quần đảo Mác-san|Majuro
+FM|Micronesia|Palikir|Oceania|Mi-crô-nê-di-a|Palikir
+NR|Nauru|Yaren|Oceania|Na-u-ru|Yaren
+PW|Palau|Ngerulmud|Oceania|Pa-lau|Ngerulmud
+PG|Papua New Guinea|Port Moresby|Oceania|Pa-pua Niu Ghi-nê|Port Moresby
+WS|Samoa|Apia|Oceania|Xa-moa|Apia
+SB|Solomon Islands|Honiara|Oceania|Quần đảo Xô-lô-môn|Honiara
+TO|Tonga|Nukuʻalofa|Oceania|Tông-ga|Nukuʻalofa
+TV|Tuvalu|Funafuti|Oceania|Tu-va-lu|Funafuti
+VU|Vanuatu|Port Vila|Oceania|Va-nu-a-tu|Port Vila`.split('\n').map(r=>{const[c,n,cap,ct,vn,vc]=r.split('|');return{c,n,cap,ct,vn,vc,f:[...c].map(x=>String.fromCodePoint(127397+x.charCodeAt(0))).join('')}});
+const CONTS=[['All','Tất cả'],['Asia','Châu Á'],['Europe','Châu Âu'],['Americas','Châu Mỹ'],['Africa','Châu Phi'],['Oceania','Châu Đại Dương']];
+const MODS={dinos:'Dinosaurs',flags:'Flags',capitals:'Capitals'};
+
+/* ---------- state ---------- */
+const KEY='explorer-club-v1';
+let S={stars:0,best:{},vi:true,sound:true,cont:'All'};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let Q=null,dIdx=0,resetArm=false,skip=false;
+const app=document.getElementById('app');
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const vi=t=>S.vi&&t?`<span class="vi">${t}</span>`:'';
+
+/* ---------- speech: the phone's own English voice ---------- */
+let voice=null,seq=0;
+function pickVoice(){try{const v=speechSynthesis.getVoices();voice=v.find(x=>/^en[-_]US/i.test(x.lang)&&x.localService)||v.find(x=>/^en[-_]US/i.test(x.lang))||v.find(x=>/^en/i.test(x.lang))||null}catch(e){}}
+try{pickVoice();speechSynthesis.addEventListener('voiceschanged',pickVoice)}catch(e){}
+function toast(m,v){const n=document.getElementById('toast');if(!n)return;n.innerHTML=m+vi(v);n.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>{n.hidden=true},5000)}
+const NOSOUND=()=>toast('No sound. Turn up the volume and try again.','Không có tiếng. Hãy tăng âm lượng rồi thử lại.');
+function speak(t){
+  if(!t)return;
+  if(!S.sound){toast('Speaking is turned off. Turn on "Speak English" on the Home page.','Đang tắt tiếng. Hãy bật "Speak English" ở trang chủ.');return}
+  const id=++seq;
+  if(!('speechSynthesis' in window)||typeof SpeechSynthesisUtterance==='undefined'){NOSOUND();return}
+  try{const s=speechSynthesis;const busy=s.speaking||s.pending;if(busy)s.cancel();
+    const u=new SpeechSynthesisUtterance(t);u.lang=voice?voice.lang:'en-US';if(voice)u.voice=voice;u.rate=.9;
+    let started=false;u.onstart=()=>{started=true};
+    u.onerror=e=>{if(id===seq&&e.error!=='interrupted'&&e.error!=='canceled')NOSOUND()};
+    const play=()=>{if(id!==seq)return;s.resume();s.speak(u)};if(busy)setTimeout(play,80);else play();
+    setTimeout(()=>{if(id===seq&&!started&&!s.speaking)NOSOUND()},3500);
+  }catch(e){NOSOUND()}
+}
+const PRAISE=['Great job!','You got it!','Awesome!','Super!','Well done!','Brilliant!'];
+
+/* ---------- questions ---------- */
+function others(pool,item,n,same){let p=pool.filter(x=>x!==item);if(same){const s=p.filter(same);if(s.length>=n)p=s}return shuf(p).slice(0,n)}
+function dinoQ(d){
+  const t=Math.random();
+  const diff=DINOS.filter(x=>x.k!==d.k);
+  if(t<.4){const o=shuf([d,...others(diff,d,3)]);
+    return{p:d.k==='ptero'?'Who is this?':'Which dinosaur is this?',pv:'Đây là con gì?',big:svgDino(d),opts:o.map(x=>({h:x.n,ok:x===d,say:x.n})),ans:d.n}}
+  if(t<.75){const o=shuf([d,...others(diff,d,3)]);
+    return{p:d.clue,pv:d.cv,opts:o.map(x=>({h:svgDino(x),ok:x===d,say:x.n})),ans:'I am '+d.n+'!'}}
+  const o=['meat','plants','fish'];
+  return{p:`What did ${d.n} eat?`,pv:`${d.n} ăn gì?`,big:svgDino(d),opts:o.map(k=>({h:FOOD[k][0]+vi(FOOD[k][1]),ok:k===d.food,say:FOOD[k][0]})),ans:d.n+' ate '+FOOD[d.food][0].toLowerCase()+'.'}
+}
+function flagQ(c,pool){
+  const o=shuf([c,...others(pool,c,3,x=>x.ct===c.ct)]);
+  if(Math.random()<.55) return{p:'Which country has this flag?',pv:'Lá cờ này của nước nào?',big:`<div class="flag">${c.f}</div>`,opts:o.map(x=>({h:x.n+vi(x.vn),ok:x===c,say:x.n})),ans:'This is the flag of '+c.n+'.'};
+  return{p:`Find the flag of ${c.n}.`,pv:`Tìm lá cờ của ${c.vn}.`,say:'Find the flag of '+c.n,opts:o.map(x=>({h:`<span class="f">${x.f}</span>`,ok:x===c,say:x.n})),ans:'Yes! This is '+c.n+'.'}
+}
+function capQ(c,pool){
+  const o=shuf([c,...others(pool,c,3,x=>x.ct===c.ct)]);
+  if(Math.random()<.6) return{p:`What is the capital of ${c.n}?`,pv:`Thủ đô của ${c.vn} là gì?`,big:`<div class="flag">${c.f}</div><div class="cname">${c.n}</div>`,opts:o.map(x=>({h:x.cap+vi(x.vc),ok:x===c,say:x.cap})),ans:`The capital of ${c.n} is ${c.cap}.`};
+  return{p:`${c.cap} is the capital of which country?`,pv:`${c.vc} là thủ đô của nước nào?`,opts:o.map(x=>({h:`<span class="f">${x.f}</span>${x.n}${vi(x.vn)}`,ok:x===c,say:x.n})),ans:`${c.cap} is the capital of ${c.n}.`}
+}
+const pool=()=>S.cont==='All'?C:C.filter(x=>x.ct===S.cont);
+function start(mod){
+  const N=8;let qs;
+  if(mod==='dinos'){qs=shuf(DINOS).slice(0,N).map(dinoQ)}
+  else{const p=pool();const items=shuf(p);while(items.length<N)items.push(...shuf(p));
+    qs=items.slice(0,N).map(c=>mod==='flags'?flagQ(c,C):capQ(c,C))}
+  Q={mod,qs,i:0,score:0,first:true,done:false};
+}
+
+/* ---------- views ---------- */
+const globe=`<svg viewBox="0 0 120 100"><circle cx="58" cy="52" r="42" fill="#2f7fd8"/><path d="M30 34c8-6 18-4 22 2s-2 12 4 16-2 14-10 12-10-10-16-12-8-12 0-18zM66 24c10-2 22 4 24 12s-6 8-10 14 4 14-4 16-8-8-10-16 0-24 0-26zM70 76c6-2 12 2 10 6s-10 2-10-6z" fill="#7cc576"/><ellipse cx="58" cy="52" rx="42" ry="16" fill="none" stroke="#ffffff55" stroke-width="2"/><path d="M58 10v84" stroke="#ffffff55" stroke-width="2"/><path d="M96 12c-8 0-13 6-13 12 0 9 13 22 13 22s13-13 13-22c0-6-5-12-13-12z" fill="#ff6f59"/><circle cx="96" cy="24" r="5" fill="#fff"/></svg>`;
+function home(){
+  const b=m=>S.best[m]!=null?`Best: ${S.best[m]} of 8 stars`:'Learn, then play';
+  return `<section class="hero"><h2>Hello, explorer!</h2><p>Pick an adventure. Every right answer wins a star.</p></section>
+  <div class="tiles">
+   <button class="tile" data-act="go" data-h="dinos"><div><b>Dinosaurs</b><small>Names, sizes and fun facts</small>${vi('Khủng long')}<small>${b('dinos')}</small></div><div class="pic">${svgDino(DINOS[0])}</div></button>
+   <button class="tile" data-act="go" data-h="flags"><div><b>Flags</b><small>Which country is it?</small>${vi('Quốc kỳ các nước')}<small>${b('flags')}</small></div><div class="pic">${C[0].f}${C[10].f}${C[20].f}</div></button>
+   <button class="tile" data-act="go" data-h="capitals"><div><b>Capitals</b><small>Countries and their capital cities</small>${vi('Thủ đô các nước')}<small>${b('capitals')}</small></div><div class="pic">${globe}</div></button>
+  </div>
+  <div class="settings"><h3>Settings</h3>
+   <div class="row" style="margin:6px 0">
+    <button class="pill" data-act="tog" data-k="sound" aria-pressed="${S.sound}">Speak English</button>
+    <button class="pill" data-act="tog" data-k="vi" aria-pressed="${S.vi}">Vietnamese hints</button>
+    <button class="pill ${resetArm?'warn':''}" data-act="reset">${resetArm?'Tap again to reset stars':'Reset stars'}</button>
+   </div>
+   <p class="foot">Explorer Club ${APP_VERSION} · No ads, no sign-in, nothing leaves this phone. · <a href="privacy.html">Privacy</a></p>
+  </div>`;
+}
+function dinoCard(d,i){
+  const r=(l,v,cls='')=>`<div class="bar ${cls}"><span>${l}</span><div><i style="width:${Math.max(3,v/MAXL*100)}%"></i></div><span>${v} m</span></div>`;
+  return `<article class="dcard" data-i="${i}"><div class="dpic">${svgDino(d)}</div><div class="dbody">
+   <div class="dname"><h3>${d.n}</h3><button class="say" data-act="say" data-t="${d.n}. ${d.f}" aria-label="Listen">${SPK}</button></div>
+   <div class="chips"><span class="chip">Eats: ${FOOD[d.food][0]}${S.vi?' · '+FOOD[d.food][1]:''}</span><span class="chip">${d.home}</span></div>
+   <div class="bars">${r(d.lenLabel?'Wingspan':'Length',d.len)}${r('School bus',12,'ref')}${r('Grown-up',1.7,'ref')}</div>
+   <p class="fact">${d.f}${vi(d.fv)}</p><p class="vi" style="margin-top:6px">${d.era}</p></div></article>`;
+}
+function dinos(){
+  return `<h2 class="sec">Dinosaurs</h2><p class="sub">Swipe the cards, tap the blue button to listen.${S.vi?'<br>Vuốt để xem thẻ, bấm nút xanh để nghe.':''}</p>
+  <div class="car" id="car" tabindex="0" aria-label="Dinosaur cards">${DS.map(dinoCard).join('')}</div>
+  <div class="nav"><button class="btn alt" data-act="prev" aria-label="Previous">Back</button><span class="count" id="cnt">${dIdx+1} / ${DINOS.length}</span><button class="btn alt" data-act="next" aria-label="Next">Next</button></div>
+  <div class="cta" style="margin-top:18px"><button class="btn" data-act="play" data-m="dinos">Play the dinosaur quiz</button></div>`;
+}
+function contRow(){return `<div class="row">${CONTS.map(([k,v])=>`<button class="pill" data-act="cont" data-k="${k}" aria-pressed="${S.cont===k}">${k}${S.vi?' · '+v:''}</button>`).join('')}</div>`}
+function atlas(mod){
+  const list=pool().slice().sort((a,b)=>a.n.localeCompare(b.n,'en'));
+  return `<h2 class="sec">${MODS[mod]}</h2><p class="sub">Tap a card to hear it. Pick a part of the world, then play.${S.vi?'<br>Bấm vào thẻ để nghe. Chọn châu lục rồi chơi.':''}</p>${contRow()}
+  <div class="cta" style="margin-bottom:16px"><button class="btn" data-act="play" data-m="${mod}">Play the ${mod==='flags'?'flag':'capitals'} quiz</button></div>
+  <div class="grid">${list.map(c=>`<button class="cc" data-act="say" data-t="${mod==='flags'?c.n:`${c.n}. The capital is ${c.cap}.`}"><div class="f">${c.f}</div><b>${c.n}</b>${S.vi?`<span>${c.vn}</span>`:''}${mod==='capitals'?`<span class="cap">${c.cap}</span>${S.vi&&c.vc!==c.cap?`<span>${c.vc}</span>`:''}`:''}</button>`).join('')}</div>`;
+}
+function quiz(){
+  if(Q.done){const n=Q.score;const msg=n>=7?'Amazing work, explorer!':n>=4?'Great playing!':'Good try! Every game makes your brain stronger.';
+    return `<section class="end"><p class="sub" style="margin:0">${MODS[Q.mod]}</p><h2>You won ${n} star${n===1?'':'s'}!</h2><div class="big-stars">${Array.from({length:8},(_,i)=>STAR.replace('<svg',`<svg class="${i<n?'':'off'}"`)).join('')}</div><p class="fact">${msg}</p>
+    <div class="cta" style="justify-content:center;margin-top:16px"><button class="btn" data-act="play" data-m="${Q.mod}">Play again</button><button class="btn alt" data-act="go" data-h="${Q.mod}">Learn more</button></div></section>`}
+  const q=Q.qs[Q.i];
+  return `<section class="q"><div class="qtop"><span class="count">${Q.i+1} / ${Q.qs.length}</span><div class="prog"><i style="width:${Q.i/Q.qs.length*100}%"></i></div></div>
+  <div class="prompt"><h3>${q.p}${vi(q.pv)}</h3><button class="say" data-act="say" data-t="${q.say||q.p}" aria-label="Listen">${SPK}</button></div>
+  ${q.big?`<div class="big">${q.big}</div>`:''}
+  <div class="opts">${q.opts.map((o,i)=>`<button class="opt" data-act="ans" data-i="${i}" aria-label="${o.say}">${o.h}</button>`).join('')}</div>
+  <p class="msg" id="msg" aria-live="polite"></p><div class="next" id="nx" hidden><button class="btn" data-act="nextq">${Q.i+1<Q.qs.length?'Next':'See my stars'}</button></div></section>`;
+}
+function render(){
+  document.getElementById('starN').textContent=S.stars;
+  const h=location.hash.slice(1)||'home';
+  const [m,play]=h.split('-');
+  let html;
+  if(play==='play'&&MODS[m]){if(!Q||Q.mod!==m)start(m);html=quiz()}
+  else if(m==='dinos')html=dinos();
+  else if(m==='flags'||m==='capitals')html=atlas(m);
+  else html=home();
+  app.innerHTML=html;
+  if(m==='dinos'&&!play){const car=document.getElementById('car');car.scrollLeft=dIdx*(car.clientWidth+14);
+    car.addEventListener('scroll',()=>{dIdx=Math.round(car.scrollLeft/(car.clientWidth+14));const n=document.getElementById('cnt');if(n)n.textContent=`${dIdx+1} / ${DINOS.length}`},{passive:true});}
+}
+function go(h){window.scrollTo(0,0);if(location.hash.slice(1)===h){render();return}skip=true;location.hash=h;render()}
+addEventListener('hashchange',()=>{if(skip){skip=false;return}render()});
+function moveCar(dir){const car=document.getElementById('car');if(!car)return;dIdx=Math.max(0,Math.min(DINOS.length-1,dIdx+dir));car.children[dIdx].scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'})}
+document.addEventListener('keydown',e=>{if(!document.getElementById('car'))return;if(e.key==='ArrowRight')moveCar(1);if(e.key==='ArrowLeft')moveCar(-1)});
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
+  if(a!=='reset')resetArm=false;
+  if(a==='home')go('home');
+  else if(a==='go')go(b.dataset.h);
+  else if(a==='say')speak(b.dataset.t);
+  else if(a==='prev')moveCar(-1);
+  else if(a==='next')moveCar(1);
+  else if(a==='tog'){S[b.dataset.k]=!S[b.dataset.k];save();render()}
+  else if(a==='reset'){if(resetArm){S.stars=0;S.best={};save();resetArm=false}else resetArm=true;render()}
+  else if(a==='cont'){S.cont=b.dataset.k;save();render()}
+  else if(a==='play'){start(b.dataset.m);go(b.dataset.m+'-play');const q=Q.qs[0];speak(q.say||q.p)}
+  else if(a==='ans'){
+    const q=Q.qs[Q.i],o=q.opts[+b.dataset.i],msg=document.getElementById('msg');
+    if(b.disabled)return;
+    if(o.ok){
+      if(Q.first){Q.score++;S.stars++;save();document.getElementById('starN').textContent=S.stars}
+      app.querySelectorAll('.opt').forEach(x=>x.disabled=true);b.classList.add('ok');
+      try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}
+      const p=PRAISE[Math.random()*PRAISE.length|0];msg.textContent=p;msg.className='msg good';
+      speak(p+' '+q.ans);document.getElementById('nx').hidden=false;
+    }else{
+      Q.first=false;b.disabled=true;b.classList.add('no','shake');msg.className='msg';
+      msg.innerHTML='Not quite. Try another one!'+vi('Chưa đúng rồi. Thử cái khác nhé!');speak('That is '+o.say+'. Try another one!');
+    }
+  }
+  else if(a==='nextq'){
+    Q.i++;Q.first=true;
+    if(Q.i>=Q.qs.length){Q.done=true;S.best[Q.mod]=Math.max(S.best[Q.mod]||0,Q.score);save();window.scrollTo(0,0);render();speak('You won '+Q.score+' stars!')}
+    else{window.scrollTo(0,0);render();const q=Q.qs[Q.i];speak(q.say||q.p)}
+  }
+});
+render();
+if('serviceWorker' in navigator)addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
+}
+</script>
+</body>
+</html>
