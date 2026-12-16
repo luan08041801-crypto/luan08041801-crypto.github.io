@@ -2,8 +2,7 @@
       "relation": ["delegate_permission/common.handle_all_urls"],
       "target": {
         "namespace": "android_app",
-        "package_name": "io.github.luan08041801_crypto.twa",
-        "sha256_cert_fingerprints": ["97:C6:5A:51:56:7A:FF:00:9D:03:18:5C:44:76:23:04:84:AE:88:FE:DA:64:EB:15:E3:28:89:C0:10:FE:4F:E5"]
+        "package_name": "io.github.luan08041801_crypto.explorerclub",
+        "sha256_cert_fingerprints": ["95:05:E4:3E:4C:19:D6:88:6D:B5:FC:D9:87:5D:DA:04:C0:65:93:28:76:90:08:E9:B9:FF:62:99:DD:AF:B5:38"]
       }
     }]
-
